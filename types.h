@@ -1,8 +1,11 @@
-typedef signed char        int8;
-typedef unsigned char      uint8;
-typedef short int          int16;
-typedef short int unsigned uint16;
-typedef int                int32;
-typedef int unsigned       uint32;
-typedef long int           int64;
-typedef long int unsigned  uint64;
+#include <stdint.h>
+
+typedef __int8_t   int8;
+typedef __int16_t  int16;
+typedef __int32_t  int32;
+typedef __int64_t  int64;
+
+typedef __uint8_t  uint8;
+typedef __uint16_t uint16;
+typedef __uint32_t uint32;
+typedef __uint64_t uint64;

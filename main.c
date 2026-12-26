@@ -3,6 +3,8 @@
 #include <string.h>
 #include <assert.h>
 
+#include <cglm/cglm.h>
+
 #define GLAD_GL_IMPLEMENTATION
 #include "libs/gl.h"
 #include <GL/gl.h>
@@ -121,13 +123,18 @@ int main() {
 		glClear(GL_COLOR_BUFFER_BIT);
 		}
 
-
 		float time = glfwGetTime();
+
+		mat4 trans = GLM_MAT4_IDENTITY_INIT;
+		glm_rotate(trans, time, (vec3){0.0f, 0.0f, 1.0f});
+		glm_translate(trans, (vec3){0.5f, -0.5f, 0.0f});
+
 		glUseProgram(shaderProgram);
 		glUniform1f(glGetUniformLocation(shaderProgram, "uTime"), time);
 		glUniform1i(glGetUniformLocation(shaderProgram, "uTextureWall"), 0);
 		glUniform1i(glGetUniformLocation(shaderProgram, "uTextureFace"), 1);
-		
+		glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "uTransform"), 1, GL_FALSE, (float*)trans);
+
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, textureWall);
 

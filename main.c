@@ -18,6 +18,9 @@
 #define SHADER_IN_COLOR_INDEX       1
 #define SHADER_IN_TEXTURE_POS_INDEX 2
 
+#define WIDTH  800.0f
+#define HEIGHT 600.0f
+
 typedef struct {
 	uint8 r;
 	uint8 g;
@@ -75,7 +78,7 @@ int main() {
 	glfwWindowHint(GLFW_RESIZABLE,             GLFW_FALSE);
 	glfwWindowHint(GLFW_FOCUS_ON_SHOW,         GLFW_FALSE);
 
-	GLFWwindow* window = glfwCreateWindow(600, 60, "Learn OpenGl", NULL, NULL);
+	GLFWwindow* window = glfwCreateWindow(WIDTH, HEIGHT, "Learn OpenGl", NULL, NULL);
 	if (window == NULL) {
 		printf("Failed to create GLFW window");
 		glfwTerminate();
@@ -88,15 +91,73 @@ int main() {
 		return -1;
 	}
 	glEnable(GL_BLEND);
+	glEnable(GL_DEPTH_TEST);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	glfwSetFramebufferSizeCallback(window, viewportSizeUpdate);
 
-	Vertex* vertices  = NULL;
+	Vertex vertices[] = {
+		{{-0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+		{{ 0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{ 0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{ 0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{-0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{-0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+
+		{{-0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+		{{ 0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{ 0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{ 0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{-0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{-0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+
+		{{-0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{-0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{-0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{-0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{-0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+		{{-0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+	
+		{{ 0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{ 0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{ 0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{ 0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{ 0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+		{{ 0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		
+		{{-0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{ 0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{ 0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{ 0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{-0.5f, -0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+		{{-0.5f, -0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		
+		{{-0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}},
+		{{ 0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 1.0f}},
+		{{ 0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{ 0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {1.0f, 0.0f}},
+		{{-0.5f,  0.5f,  0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 0.0f}},
+		{{-0.5f,  0.5f, -0.5f}, HEXtoRGBA(0xFFFFFFFF), {0.0f, 1.0f}}
+	};
+
+	vec3 cubePositions[] = {
+		{ 0.0f,  0.0f,  0.0f },
+		{ 2.0f,  5.0f, -15.0f},
+		{-1.5f, -2.2f, -2.5f },
+		{-3.8f, -2.0f, -12.3f},
+		{ 2.4f, -0.4f, -3.5f },
+		{-1.7f,  3.0f, -7.5f },
+		{ 1.3f, -2.0f, -2.5f },
+		{ 1.5f,  2.0f, -2.5f },
+		{ 1.5f,  0.2f, -1.5f },
+		{-1.3f,  1.0f, -1.5f }
+	};
+
+	// Vertex* vertices  = NULL;
 	uint32* faces     = NULL;
 	size_t  vertSize  = 0xCD;
 	size_t  facesSize = 0xCD;
-	shapesTextureTriangle(&vertices, &vertSize, &faces, &facesSize);
+	// shapesTextureTriangle(&vertices, &vertSize, &faces, &facesSize);
 
 	uint32 VAO = vao_create(vertices, vertSize, faces, facesSize);
 	uint32 shaderProgram = shaderProgramCreate("base.vert", "base.frag");
@@ -109,6 +170,12 @@ int main() {
 
 	// glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+	mat4 view = GLM_MAT4_IDENTITY_INIT;
+	glm_translate(view, (vec3){0.0f, 0.0f, -3.0f});
+
+	mat4 projection = GLM_MAT4_IDENTITY_INIT;
+	glm_perspective(glm_rad(45.0f), WIDTH/HEIGHT, 0.1f, 100.0f, projection);
+
 	while (!glfwWindowShouldClose(window)) {
 		processInput(window);
 
@@ -120,20 +187,19 @@ int main() {
 				(float)clr.b / 255, 
 				(float)clr.a / 255
 				);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		}
 
 		float time = glfwGetTime();
-
-		mat4 trans = GLM_MAT4_IDENTITY_INIT;
-		glm_rotate(trans, time, (vec3){0.0f, 0.0f, 1.0f});
-		glm_translate(trans, (vec3){0.5f, -0.5f, 0.0f});
 
 		glUseProgram(shaderProgram);
 		glUniform1f(glGetUniformLocation(shaderProgram, "uTime"), time);
 		glUniform1i(glGetUniformLocation(shaderProgram, "uTextureWall"), 0);
 		glUniform1i(glGetUniformLocation(shaderProgram, "uTextureFace"), 1);
-		glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "uTransform"), 1, GL_FALSE, (float*)trans);
+	
+		glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "view"), 1, GL_FALSE, (float*)view);
+		glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "projection"), 1, GL_FALSE, (float*)projection);
+		uint32 uModelLocation = glGetUniformLocation(shaderProgram, "model");
 
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, textureWall);
@@ -142,13 +208,21 @@ int main() {
 		glBindTexture(GL_TEXTURE_2D, textureFace);
 
 		glBindVertexArray(VAO);
-		glDrawElements(GL_TRIANGLES, facesSize, GL_UNSIGNED_INT, 0);
+		for (uint i = 0; i < 10; i++) {
+			mat4 model = GLM_MAT4_IDENTITY_INIT;
+			glm_translate(model, cubePositions[i]);
+			glm_rotate(model, glm_rad(20.0f * i), (vec3){0.6f, 0.4f, 0.0f});
+			glUniformMatrix4fv(uModelLocation, 1, GL_FALSE, (float*)model);
+
+			glDrawArrays(GL_TRIANGLES, 0, 36);
+		}
+		// glDrawElements(GL_TRIANGLES, facesSize, GL_UNSIGNED_INT, 0);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 	}
 
-	free(vertices);
+	// free(vertices);
 	free(faces);
 	glfwTerminate();
 	printf("\n");
@@ -334,7 +408,7 @@ uint32 textureLoad(const char* filepath) {
 
 	if (textureData) {
 		glTexImage2D(
-			GL_TEXTURE_2D, 0, internalFormat, textureWidth, textureHeight, 
+			GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 
 			0, internalFormat, GL_UNSIGNED_BYTE, textureData
 		);
 		glGenerateMipmap(GL_TEXTURE_2D);
